@@ -159,5 +159,135 @@ namespace DamageAssessmentApi.Services
                     ? AssessmentCreateOutcome.Existing
                     : AssessmentCreateOutcome.Conflict);
         }
+
+        public async Task<AddDocumentsResult> AddDocumentsAsync(
+            string externalOrderId,
+            int corporationId,
+            List<string>? documents,
+            string ifMatch,
+            CancellationToken cancellationToken)
+        {
+            var claim = await _dbContext.Claims
+                .Include(c => c.Documents)
+                    .ThenInclude(d => d.DocumentType)
+                .SingleOrDefaultAsync(
+                    c => c.CorporationId == corporationId &&
+                         c.ExternalOrderId == externalOrderId.Trim(),
+                    cancellationToken);
+
+            if (claim == null)
+            {
+                return new(
+                    AddDocumentsOutcome.NotFound);
+            }
+
+            // Check ETag
+            if (ifMatch != $"\"{claim.Version}\"")
+            {
+                return new(
+                    AddDocumentsOutcome.PreconditionFailed);
+            }
+
+            // Check status
+            if (claim.Status is "InReview" or "Completed" or "Cancelled")
+            {
+                return new(
+                    AddDocumentsOutcome.Conflict,
+                    claim,
+                    "Documents cannot be added in the current status.");
+            }
+
+            if (claim.Status is not ("Open" or "AwaitingDocuments"))
+            {
+                return new(
+                    AddDocumentsOutcome.Conflict,
+                    claim,
+                    "Document updates are not allowed in this status.");
+            }
+
+            // Validate documents
+            if (documents == null || documents.Count == 0)
+            {
+                return new(
+                    AddDocumentsOutcome.ValidationError,
+                    claim,
+                    "At least one document is required.");
+            }
+
+            // Maximum 20 entries, including duplicates
+            if (claim.Documents.Count + documents.Count > 20)
+            {
+                return new(
+                    AddDocumentsOutcome.ValidationError,
+                    claim,
+                    "Maximum 20 document entries allowed.");
+            }
+
+            var documentTypes = await _dbContext.DocumentTypes
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+
+            var typesByName = documentTypes.ToDictionary(
+                d => d.Name,
+                StringComparer.Ordinal);
+
+            // Validate all entries before modifying the claim
+            foreach (var name in documents)
+            {
+                if (string.IsNullOrWhiteSpace(name) ||
+                    !typesByName.ContainsKey(name))
+                {
+                    return new(
+                        AddDocumentsOutcome.ValidationError,
+                        claim,
+                        $"Invalid document type: {name}");
+                }
+            }
+
+            // Add all documents, including duplicates
+            foreach (var name in documents)
+            {
+                var documentType = typesByName[name];
+
+                claim.Documents.Add(new ClaimDocument
+                {
+                    Id = Guid.NewGuid(),
+                    ClaimId = claim.Id,
+                    DocumentTypeId = documentType.Id,
+                    DocumentType = documentType
+                });
+            }
+
+            // In Open, do not change route or status
+            if (claim.Status == "AwaitingDocuments")
+            {
+                var allDocumentNames = claim.Documents
+                    .Select(d => d.DocumentType.Name)
+                    .ToHashSet(StringComparer.Ordinal);
+
+                bool hasPhoto =
+                    allDocumentNames.Contains("DamagePhoto");
+
+                bool hasEstimateOrInvoice =
+                    allDocumentNames.Contains("Invoice") ||
+                    allDocumentNames.Contains("CostEstimate");
+
+                if (hasPhoto && hasEstimateOrInvoice)
+                {
+                    claim.Status = "Open";
+                    claim.Route = "AutomaticReview";
+                    claim.RoutingReason = "LateDocumentsCompleted";
+                }
+            }
+
+            claim.Version++;
+            claim.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return new(
+                AddDocumentsOutcome.Updated,
+                claim);
+        }
     }
 }

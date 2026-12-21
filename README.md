@@ -71,6 +71,9 @@ The project currently contains:
 - Dockerfile
 - The Solution contains currently the API Key as hardcoded values in the AppDbContext
 - The values will be moved later in a configuration file.
+- Document upload functionality implemented
+- HTTP POST endpoint for adding documents to claims
+
 
 ## Database Migrations
 The database schema is intended to be managed through
@@ -114,3 +117,30 @@ dotnet ef migrations add AddAssessmentRouting
 ### Password in environment variable
 The database password is not anymore available in the code
 Please use rename the ./.env_template to ./.env and update the password
+
+### Claim Documents
+
+The API supports adding documents to existing damage claims.
+
+#### Add Documents (HTTP POST)
+
+The AddDocuments endpoint allows clients to submit
+documents associated with an existing damage claim.
+
+This functionality extends the claim management workflow
+by supporting document submission after claim creation.
+
+#### API Endpoint
+
+Method: POST
+
+Route: {externalOrderId}/documents
+
+Request:
+- Claim identifier
+- Document information
+
+Response:
+- Success response
+- Validation errors
+- Claim not found, if applicable
