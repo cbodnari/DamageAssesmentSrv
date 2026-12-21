@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="DamageAssesmentSrv/DamageAssesmentSrv.csproj" />
+  <Project Path="DamageAssessmentApi.Tests/DamageAssessmentApi.Tests.csproj" />
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>

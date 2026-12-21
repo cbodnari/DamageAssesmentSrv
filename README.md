@@ -241,3 +241,62 @@ Each snapshot captures:
   and has not been functionally tested.
 - Migration execution and database integration
   require verification.
+  
+  ## Testing
+
+The project uses NUnit for automated testing,
+targeting .NET 10.
+
+### Test Project Setup
+
+The test project was initially created using:
+
+```powershell
+dotnet new nunit -n DamageAssessmentApi.Tests -f net10.0
+```
+
+The test project can be added to the solution using:
+
+```powershell
+dotnet sln add .\DamageAssessmentApi.Tests\DamageAssessmentApi.Tests.csproj
+```
+
+### Running Tests
+
+Run the tests from the solution root:
+
+```powershell
+dotnet test .\DamageAssessmentApi.Tests\DamageAssessmentApi.Tests.csproj
+dotnet sln add .\DamageAssessmentApi.Tests\DamageAssessmentApi.Tests.csproj
+dotnet add .\DamageAssessmentApi.Tests\DamageAssessmentApi.Tests.csproj package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.1
+dotnet test .\DamageAssessmentApi.Tests.csproj --logger "console;verbosity=detailed"
+```
+
+### Current Test Coverage
+
+Initial tests focus on RoutingService, including:
+
+- Threshold-based routing
+- AlwaysExpert routing
+- MissingDocuments handling
+
+Additional tests and integration testing are planned.
+
+### Current Test Results
+
+The initial NUnit test suite has been executed
+successfully on .NET 10.
+
+Test results:
+- Total tests: 5
+- Passed: 5
+- Failed: 0
+- Skipped: 0
+
+Validated routing scenarios:
+- Emergency claims routed to expert review.
+- Fire damage routed to expert review.
+- Missing documents routed to manual review.
+- Threshold exceeded routed to expert review.
+
+All currently implemented tests passed.
