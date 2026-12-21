@@ -3,8 +3,9 @@ using DamageAssessmentApi.Models;
 using DamageAssessmentApi.Services;
 using DamageAssessmentApi.Validator;
 using Microsoft.EntityFrameworkCore;
+using DotNetEnv;
 
-
+Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 

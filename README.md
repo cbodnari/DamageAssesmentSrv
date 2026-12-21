@@ -300,3 +300,27 @@ Validated routing scenarios:
 - Threshold exceeded routed to expert review.
 
 All currently implemented tests passed.
+
+
+## OpenAPI Documentation
+
+The API provides an automatically generated OpenAPI
+specification based on the implemented endpoints
+and request/response contracts.
+
+### Accessing the Documentation
+
+When running in the Development environment:
+
+- OpenAPI JSON: /openapi/v1.json
+- Swagger UI: /swagger
+
+### Exported Specification
+
+A generated snapshot of the API specification
+can be stored in:
+
+docs/openapi.json
+
+The document should be regenerated whenever
+API endpoints or contracts change.
