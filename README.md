@@ -10,6 +10,54 @@ processing insurance damage assessment requests.
 - PostgreSQL
 - Docker
 
+## NuGet Packages and Dependencies
+
+The DamageAssesmentSrv project uses NuGet packages to provide
+database connectivity, object-relational mapping, container
+development support, API documentation, and database migration
+tooling.
+
+### Main Dependencies
+
+**Microsoft.EntityFrameworkCore (10.0.16)**
+Provides the object-relational mapping (ORM) framework used to
+manage database entities, queries, and persistence operations.
+
+**Microsoft.EntityFrameworkCore.Relational (10.0.16)**
+Provides relational database functionality, including SQL
+query generation, transactions, entity relationships, and
+database schema management.
+
+**Microsoft.EntityFrameworkCore.Design (10.0.16)**
+Provides design-time services required for creating and
+managing Entity Framework Core database migrations.
+
+**Npgsql (10.0.0)**
+Provides the .NET database driver used to establish connections
+and communicate with PostgreSQL.
+
+**Npgsql.EntityFrameworkCore.PostgreSQL (10.0.0)**
+Integrates PostgreSQL with Entity Framework Core, allowing
+database operations through LINQ queries and EF Core mappings.
+
+**Swashbuckle.AspNetCore (10.3.1)**
+Provides Swagger/OpenAPI documentation and an interactive
+interface for exploring and testing API endpoints.
+
+**Microsoft.VisualStudio.Azure.Containers.Tools.Targets
+(1.24.2-preview.1)**
+Provides container build and debugging integration within
+Visual Studio, supporting Docker-based development.
+
+### Transitive Dependencies
+
+NuGet automatically resolves additional packages required
+by the main dependencies.
+
+These include:
+- Microsoft.CodeAnalysis components for Roslyn compiler
+  services and design-time
+  
 ## Current Development Status
 The initial project structure has been created.
 
@@ -29,6 +77,19 @@ The database schema is intended to be managed through
 versioned Entity Framework Core migrations rather than
 manual SQL schema creation.
 
-Migration execution and multi-instance startup
-coordination will be documented when implemented.
+The database schema is managed through versioned
+Entity Framework Core migrations rather than manual
+SQL scripts.
 
+### Prerequisites
+
+- PostgreSQL must be running.
+- The database connection string must be configured.
+- The EF Core CLI tools must be installed.
+- Add nuget package Microsoft.EntityFrameworkCore.Design
+### Creating the Initial Migration
+
+Run the following command from the API project directory:
+
+```powershell
+dotnet ef migrations add InitialCreate
