@@ -18,7 +18,9 @@ namespace DamageAssessmentApi.Data
         public DbSet<DocumentType> DocumentTypes => Set<DocumentType>();
         public DbSet<DamageClaim> Claims => Set<DamageClaim>();
         public DbSet<ClaimDocument> ClaimDocuments => Set<ClaimDocument>();
-
+        //History tables
+        public DbSet<ClaimHistory> ClaimHistories => Set<ClaimHistory>();
+        public DbSet<ClaimDocumentHistory> ClaimDocumentHistories => Set<ClaimDocumentHistory>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Corporation>(entity =>
@@ -64,23 +66,42 @@ namespace DamageAssessmentApi.Data
                     .HasForeignKey(x => x.DamageTypeId);
             });
 
-            modelBuilder.Entity<Corporation>().HasData(
-                new Corporation
+            modelBuilder.Entity<ClaimHistory>(entity =>
+            {
+                entity.HasKey(h => h.Id);
+
+                entity.HasOne(h => h.Claim)
+                    .WithMany(c => c.History)
+                    .HasForeignKey(h => h.ClaimId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(h => new
                 {
-                    Id = 1,
-                    Name = "Insurance Company A",
-                    ApiKeyHash = ApiKeyGenerator.GenerateHash("A7F92D18C4E6B103F8A52D679C01E4B9"),
-                    IsActive = true
-                },
-                new Corporation
-                {
-                    Id = 2,
-                    Name = "Insurance Company B",
-                    ApiKeyHash = ApiKeyGenerator.GenerateHash("B3E60A91D52F847CBA109E63F27D8054"),
-                    IsActive = true,
-                    OverrideCountryCode = "DE",
-                    OverrideThreshold = 5000
-                });
+                    h.ClaimId,
+                    h.Version
+                }).IsUnique();
+
+                entity.Property(h => h.ExternalOrderId)
+                    .HasMaxLength(64);
+
+                entity.Property(h => h.Action)
+                    .HasMaxLength(50);
+            });
+            // Relations for Claims History and claims hostory documents
+            modelBuilder.Entity<ClaimDocumentHistory>(entity =>
+            {
+                entity.HasKey(d => d.Id);
+
+                entity.HasOne(d => d.ClaimHistory)
+                    .WithMany(h => h.Documents)
+                    .HasForeignKey(d => d.ClaimHistoryId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.DocumentType)
+                    .WithMany()
+                    .HasForeignKey(d => d.DocumentTypeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
 
             modelBuilder.Entity<DamageType>().HasData(
                 new DamageType { Id = 1, Name = "Water" },

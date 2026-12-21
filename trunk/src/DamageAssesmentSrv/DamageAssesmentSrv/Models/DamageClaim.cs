@@ -3,7 +3,7 @@
     public class DamageClaim
     {
         public Guid Id { get; set; }
-        public long Version { get; set; } = 1;
+        public int Version { get; set; } = 1;
         public int CorporationId { get; set; }
 
         public string ExternalOrderId { get; set; } = string.Empty;
@@ -28,5 +28,6 @@
         public string Route { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string RoutingReason { get; set; } = string.Empty;
+        public ICollection<ClaimHistory> History { get; set; } = new List<ClaimHistory>();
     }
 }

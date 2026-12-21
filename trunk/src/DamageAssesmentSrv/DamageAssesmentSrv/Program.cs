@@ -1,33 +1,12 @@
 using DamageAssessmentApi.Data;
+using DamageAssessmentApi.Models;
 using DamageAssessmentApi.Services;
 using DamageAssessmentApi.Validator;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
-// Load .env from current or parent directories
-DotNetEnv.Env.TraversePath().Load();
+
+
 
 var builder = WebApplication.CreateBuilder(args);
-var baseConnection = builder.Configuration
-    .GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
-        "DefaultConnection is missing.");
-
-var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
-
-if (string.IsNullOrWhiteSpace(password))
-{
-    throw new InvalidOperationException(
-        "POSTGRES_PASSWORD is missing from environment.");
-}
-
-var connectionBuilder =
-    new NpgsqlConnectionStringBuilder(baseConnection)
-    {
-        Password = password
-    };
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionBuilder.ConnectionString));
 
 // Add services to the container.
 
@@ -45,11 +24,57 @@ builder.Services.AddScoped<ApiKeyValidator>();
 builder.Services.AddScoped<ReferenceDataService>();
 builder.Services.AddScoped<RoutingService>();
 builder.Services.AddScoped<AssessmentService>();
+builder.Services.AddScoped<ClaimHistoryService>();
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
 
+    var config = scope.ServiceProvider
+        .GetRequiredService<IConfiguration>();
+
+    if (!db.Corporations.Any(c => c.Id == 1))
+    {
+        var keyA = config["CORPORATION_A_API_KEY"];
+
+        if (string.IsNullOrWhiteSpace(keyA))
+        {
+            throw new InvalidOperationException(
+                "Corporation A API key is not configured.");
+        }
+        db.Corporations.Add(new Corporation
+        {
+            Id = 1,
+            Name = "Insurance Company A",
+            ApiKeyHash = ApiKeyGenerator.GenerateHash(keyA),
+            IsActive = true
+        });
+    }
+
+    if (!db.Corporations.Any(c => c.Id == 2))
+    {
+        var keyB = config["CORPORATION_B_API_KEY"];
+
+        if (string.IsNullOrWhiteSpace(keyB))
+        {
+            throw new InvalidOperationException(
+                "Corporation B API key is not configured.");
+        }
+        db.Corporations.Add(new Corporation
+        {
+            Id = 2,
+            Name = "Insurance Company B",
+            ApiKeyHash = ApiKeyGenerator.GenerateHash(keyB),
+            IsActive = true,
+            OverrideCountryCode = "DE",
+            OverrideThreshold = 5000
+        });
+    }
+
+    db.SaveChanges();
+}
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -57,9 +82,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseSwagger();
+app.UseSwaggerUI();
 app.UseAuthorization();
 
 app.MapControllers();
+
 
 app.Run();

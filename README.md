@@ -73,7 +73,10 @@ The project currently contains:
 - The values will be moved later in a configuration file.
 - Document upload functionality implemented
 - HTTP POST endpoint for adding documents to claims
-
+- Implemented ClaimHistoryService for creating historical snapshots of damage claims.
+- Added tracking of claim status, routing decisions, version, and associated document types.
+- Integrated claim history snapshots with Entity Framework Core change tracking.
+- Added UTC timestamps and action identifiers for audit traceability.
 
 ## Database Migrations
 The database schema is intended to be managed through
@@ -144,3 +147,47 @@ Response:
 - Success response
 - Validation errors
 - Claim not found, if applicable
+
+## Claim History
+
+### Overview
+
+The Claim History feature provides historical snapshots
+of damage claims to support traceability and auditing.
+
+The implementation uses ClaimHistoryService to capture
+the state of a DamageClaim at specific points in its
+lifecycle.
+
+### Implementation
+
+ClaimHistoryService is located in the Services layer
+and uses AppDbContext for database persistence.
+
+The service exposes the following method:
+
+SaveSnapshot(DamageClaim claim, string action)
+
+When invoked, the method creates a ClaimHistory record
+containing the current claim state.
+
+### Snapshot Data
+
+Each snapshot captures:
+
+- ClaimId
+- CorporationId
+- ExternalOrderId
+- CountryId
+- DamageTypeId
+- EstimatedDamageAmount
+- IncidentDate
+- IsEmergency
+- Route
+- Status
+- RoutingReason
+- Version
+- Action
+- CreatedAtUtc
+- ClaimUpdatedAtUtc
+

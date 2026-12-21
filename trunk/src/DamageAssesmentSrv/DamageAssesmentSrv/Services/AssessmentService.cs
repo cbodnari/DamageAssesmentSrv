@@ -12,15 +12,17 @@ namespace DamageAssessmentApi.Services
         private readonly AppDbContext _dbContext;
         private readonly ReferenceDataService _referenceData;
         private readonly RoutingService _routingService;
-
+        private readonly ClaimHistoryService _historyService;
         public AssessmentService(
             AppDbContext dbContext,
             ReferenceDataService referenceData,
-            RoutingService routingService)
+            RoutingService routingService,
+            ClaimHistoryService historyService)
         {
             _dbContext = dbContext;
             _referenceData = referenceData;
             _routingService = routingService;
+            _historyService = historyService;
         }
 
         public async Task<CreateAssessmentResult> CreateAsync(
@@ -98,10 +100,11 @@ namespace DamageAssessmentApi.Services
                 });
             }
 
-           
+
             try
             {
                 _dbContext.Claims.Add(claim);
+                _historyService.SaveSnapshot(claim, "Create");
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
             }
@@ -282,6 +285,8 @@ namespace DamageAssessmentApi.Services
 
             claim.Version++;
             claim.UpdatedAtUtc = DateTime.UtcNow;
+
+            _historyService.SaveSnapshot(claim, "Add Documents");
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
