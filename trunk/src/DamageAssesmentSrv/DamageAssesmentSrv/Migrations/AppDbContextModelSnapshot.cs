@@ -43,6 +43,97 @@ namespace DamageAssesmentSrv.Migrations
                     b.ToTable("ClaimDocuments");
                 });
 
+            modelBuilder.Entity("DamageAssessmentApi.Models.ClaimDocumentHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ClaimHistoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DocumentTypeId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaimHistoryId");
+
+                    b.HasIndex("DocumentTypeId");
+
+                    b.ToTable("ClaimDocumentHistories");
+                });
+
+            modelBuilder.Entity("DamageAssessmentApi.Models.ClaimHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClaimUpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CountryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DamageTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("EstimatedDamageAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ExternalOrderId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateOnly>("IncidentDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsEmergency")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Route")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutingReason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaimId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("ClaimHistories");
+                });
+
             modelBuilder.Entity("DamageAssessmentApi.Models.Corporation", b =>
                 {
                     b.Property<int>("Id")
@@ -76,25 +167,6 @@ namespace DamageAssesmentSrv.Migrations
                         .HasDatabaseName("IX_Corporations_ApiKeyHash");
 
                     b.ToTable("Corporations");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            ApiKeyHash = "1C27B140B990A873CD725B9E33693B7869EC63E171392B476CE984517A82C70D",
-                            IsActive = true,
-                            Name = "Insurance Company A",
-                            OverrideCountryCode = ""
-                        },
-                        new
-                        {
-                            Id = 2,
-                            ApiKeyHash = "42B7114B043A33AA06EA053ABE950AFF505722ED6D47BD916244C1C484B45012",
-                            IsActive = true,
-                            Name = "Insurance Company B",
-                            OverrideCountryCode = "DE",
-                            OverrideThreshold = 5000m
-                        });
                 });
 
             modelBuilder.Entity("DamageAssessmentApi.Models.CorporationExpertDamageType", b =>
@@ -222,9 +294,9 @@ namespace DamageAssesmentSrv.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("Version")
+                    b.Property<int>("Version")
                         .IsConcurrencyToken()
-                        .HasColumnType("bigint");
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -341,6 +413,36 @@ namespace DamageAssesmentSrv.Migrations
                     b.Navigation("DocumentType");
                 });
 
+            modelBuilder.Entity("DamageAssessmentApi.Models.ClaimDocumentHistory", b =>
+                {
+                    b.HasOne("DamageAssessmentApi.Models.ClaimHistory", "ClaimHistory")
+                        .WithMany("Documents")
+                        .HasForeignKey("ClaimHistoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DamageAssessmentApi.Models.DocumentType", "DocumentType")
+                        .WithMany()
+                        .HasForeignKey("DocumentTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ClaimHistory");
+
+                    b.Navigation("DocumentType");
+                });
+
+            modelBuilder.Entity("DamageAssessmentApi.Models.ClaimHistory", b =>
+                {
+                    b.HasOne("DamageAssessmentApi.Models.DamageClaim", "Claim")
+                        .WithMany("History")
+                        .HasForeignKey("ClaimId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Claim");
+                });
+
             modelBuilder.Entity("DamageAssessmentApi.Models.CorporationExpertDamageType", b =>
                 {
                     b.HasOne("DamageAssessmentApi.Models.Corporation", "Corporation")
@@ -385,6 +487,11 @@ namespace DamageAssesmentSrv.Migrations
                     b.Navigation("DamageType");
                 });
 
+            modelBuilder.Entity("DamageAssessmentApi.Models.ClaimHistory", b =>
+                {
+                    b.Navigation("Documents");
+                });
+
             modelBuilder.Entity("DamageAssessmentApi.Models.Corporation", b =>
                 {
                     b.Navigation("ExpertClaims");
@@ -393,6 +500,8 @@ namespace DamageAssesmentSrv.Migrations
             modelBuilder.Entity("DamageAssessmentApi.Models.DamageClaim", b =>
                 {
                     b.Navigation("Documents");
+
+                    b.Navigation("History");
                 });
 #pragma warning restore 612, 618
         }

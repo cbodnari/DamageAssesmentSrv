@@ -77,7 +77,8 @@ The project currently contains:
 - Added tracking of claim status, routing decisions, version, and associated document types.
 - Integrated claim history snapshots with Entity Framework Core change tracking.
 - Added UTC timestamps and action identifiers for audit traceability.
-
+- Successfully applied the Claim History migration  to the PostgreSQL database.
+  
 ## Database Migrations
 The database schema is intended to be managed through
 versioned Entity Framework Core migrations rather than
@@ -190,4 +191,17 @@ Each snapshot captures:
 - Action
 - CreatedAtUtc
 - ClaimUpdatedAtUtc
+
+### Claim History Database Migration
+
+- Created an Entity Framework Core migration to introduce
+  claim history persistence in PostgreSQL.
+- Added the ClaimHistory and ClaimDocumentHistory entities
+  to support historical snapshots of damage claims.
+- Configured the relationship between claim history records
+  and their associated document history entries.
+- Integrated the history entities into the EF Core
+  database model.
+- Database schema changes are managed through versioned
+  EF Core migrations.
 
