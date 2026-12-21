@@ -232,3 +232,12 @@ Each snapshot captures:
   validation are required.
 
 **Status:** Concept only / Not tested / Not production-ready.
+
+### Add  migration for Webhook 
+
+- Introduced the CorporateWebhook EF Core migration
+  as part of the experimental webhook implementation.
+- The webhook functionality remains experimental
+  and has not been functionally tested.
+- Migration execution and database integration
+  require verification.

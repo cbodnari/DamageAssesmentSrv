@@ -160,6 +160,9 @@ namespace DamageAssesmentSrv.Migrations
                     b.Property<decimal?>("OverrideThreshold")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("WebhookUrl")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ApiKeyHash")
@@ -394,6 +397,69 @@ namespace DamageAssesmentSrv.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DamageAssessmentApi.Models.WebhookOutbox", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ClaimVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("SentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaimId");
+
+                    b.HasIndex("CorporationId");
+
+                    b.HasIndex("EventId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "NextAttemptAtUtc");
+
+                    b.ToTable("WebhookOutboxes");
+                });
+
             modelBuilder.Entity("DamageAssessmentApi.Models.ClaimDocument", b =>
                 {
                     b.HasOne("DamageAssessmentApi.Models.DamageClaim", "Claim")
@@ -485,6 +551,25 @@ namespace DamageAssesmentSrv.Migrations
                     b.Navigation("Country");
 
                     b.Navigation("DamageType");
+                });
+
+            modelBuilder.Entity("DamageAssessmentApi.Models.WebhookOutbox", b =>
+                {
+                    b.HasOne("DamageAssessmentApi.Models.DamageClaim", "Claim")
+                        .WithMany()
+                        .HasForeignKey("ClaimId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DamageAssessmentApi.Models.Corporation", "Corporation")
+                        .WithMany()
+                        .HasForeignKey("CorporationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Claim");
+
+                    b.Navigation("Corporation");
                 });
 
             modelBuilder.Entity("DamageAssessmentApi.Models.ClaimHistory", b =>
