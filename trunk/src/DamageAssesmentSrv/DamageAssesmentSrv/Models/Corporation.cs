@@ -8,7 +8,7 @@
         public String? OverrideCountryCode { get; set; } = string.Empty;
         public decimal? OverrideThreshold { get; set; }
         public bool IsActive { get; set; } = true;
-        public ICollection<DamageClaim> ExpertClaims { get; set; }
-       = new List<DamageClaim>();
+        public ICollection<DamageClaim> ExpertClaims { get; set; } = new List<DamageClaim>();
+        public string? WebhookUrl { get; set; }
     }
 }

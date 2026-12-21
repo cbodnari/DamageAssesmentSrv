@@ -21,6 +21,8 @@ namespace DamageAssessmentApi.Data
         //History tables
         public DbSet<ClaimHistory> ClaimHistories => Set<ClaimHistory>();
         public DbSet<ClaimDocumentHistory> ClaimDocumentHistories => Set<ClaimDocumentHistory>();
+        //Webhook table
+        public DbSet<WebhookOutbox> WebhookOutboxes => Set<WebhookOutbox>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Corporation>(entity =>
@@ -159,6 +161,39 @@ namespace DamageAssessmentApi.Data
                 new DocumentType { Id = 3, Name = "DamagePhoto" },
                 new DocumentType { Id = 4, Name = "Other" }
             );
+
+            modelBuilder.Entity<WebhookOutbox>(entity =>
+                {
+                    entity.HasKey(x => x.Id);
+
+                    entity.HasIndex(x => x.EventId)
+                        .IsUnique();
+
+                    entity.HasIndex(x => new
+                    {
+                        x.Status,
+                        x.NextAttemptAtUtc
+                    });
+
+                    entity.Property(x => x.Payload)
+                        .HasColumnType("jsonb");
+
+                    entity.Property(x => x.EventType)
+                            .HasMaxLength(50);
+
+                    entity.Property(x => x.Status)
+                            .HasMaxLength(20);
+
+                    entity.HasOne(x => x.Claim)
+                            .WithMany()
+                            .HasForeignKey(x => x.ClaimId)
+                            .OnDelete(DeleteBehavior.Restrict);
+
+                    entity.HasOne(x => x.Corporation)
+                            .WithMany()
+                            .HasForeignKey(x => x.CorporationId)
+                            .OnDelete(DeleteBehavior.Restrict);
+                });
         }
     }
 }

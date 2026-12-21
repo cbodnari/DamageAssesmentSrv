@@ -15,24 +15,18 @@ namespace DamageAssessmentApi.Controllers
         private readonly AssessmentRequestValidator _validator;
         private readonly ApiKeyValidator _apiKeyValidator;
         private readonly AssessmentService _assessmentService;
-        private readonly RoutingService _routingService;
         private readonly ReferenceDataService _referenceData;
-        private readonly AppDbContext _dbContext;
 
         public AssessmentRequestsController(
             AssessmentRequestValidator validator,
             ApiKeyValidator apiKeyValidator,
             AssessmentService assessmentService,
-            RoutingService routingService,
-            AppDbContext dbContext,
             ReferenceDataService referenceData)
         {
             _validator = validator;
             _apiKeyValidator = apiKeyValidator;
             _assessmentService = assessmentService;
-            _routingService = routingService;
             _referenceData = referenceData;
-            _dbContext = dbContext;
         }
 
         // POST: Create a new claim

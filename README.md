@@ -79,6 +79,17 @@ The project currently contains:
 - Added UTC timestamps and action identifiers for audit traceability.
 - Successfully applied the Claim History migration  to the PostgreSQL database.
   
+### Webhook Outbox (Experimental)
+
+- Initial concept for webhook event handling using the Outbox Pattern.
+- Proposed separation of webhook event persistence and HTTP delivery.
+- Intended to support asynchronous processing and retry mechanisms.
+- The implementation has not been tested or validated.
+- Further development and integration testing are required.
+- Not production-ready.
+
+**Status:** Experimental concept only. No functional testing has been performed.
+
 ## Database Migrations
 The database schema is intended to be managed through
 versioned Entity Framework Core migrations rather than
@@ -205,3 +216,19 @@ Each snapshot captures:
 - Database schema changes are managed through versioned
   EF Core migrations.
 
+### Webhook Outbox (Experimental / Proof of Concept)
+
+- Introduced an initial concept for webhook event handling
+  using the Outbox Pattern.
+- The proposed architecture separates webhook event
+  persistence from external HTTP delivery.
+- Intended to support asynchronous webhook processing
+  and future retry mechanisms.
+- The implementation is currently experimental and
+  has not been tested or validated.
+- No guarantees are provided regarding event delivery,
+  reliability, or production readiness.
+- Further implementation, integration testing, and
+  validation are required.
+
+**Status:** Concept only / Not tested / Not production-ready.

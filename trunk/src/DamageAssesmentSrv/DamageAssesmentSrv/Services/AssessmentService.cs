@@ -13,16 +13,19 @@ namespace DamageAssessmentApi.Services
         private readonly ReferenceDataService _referenceData;
         private readonly RoutingService _routingService;
         private readonly ClaimHistoryService _historyService;
+        private readonly WebhookOutboxService _webhookOutboxService;
         public AssessmentService(
             AppDbContext dbContext,
             ReferenceDataService referenceData,
             RoutingService routingService,
-            ClaimHistoryService historyService)
+            ClaimHistoryService historyService,
+            WebhookOutboxService webhookOutboxService)
         {
             _dbContext = dbContext;
             _referenceData = referenceData;
             _routingService = routingService;
             _historyService = historyService;
+            _webhookOutboxService = webhookOutboxService;
         }
 
         public async Task<CreateAssessmentResult> CreateAsync(
