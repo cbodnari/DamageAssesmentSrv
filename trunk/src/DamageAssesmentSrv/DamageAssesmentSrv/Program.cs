@@ -1,3 +1,8 @@
+using DamageAssessmentApi.Data;
+using DamageAssessmentApi.Services;
+using DamageAssessmentApi.Validator;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -7,6 +12,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<AssessmentRequestValidator>();
+builder.Services.AddScoped<ApiKeyValidator>();
+builder.Services.AddScoped<ReferenceDataService>();
 
 var app = builder.Build();
 
