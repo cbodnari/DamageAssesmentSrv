@@ -2,8 +2,32 @@ using DamageAssessmentApi.Data;
 using DamageAssessmentApi.Services;
 using DamageAssessmentApi.Validator;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+// Load .env from current or parent directories
+DotNetEnv.Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
+var baseConnection = builder.Configuration
+    .GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "DefaultConnection is missing.");
+
+var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
+
+if (string.IsNullOrWhiteSpace(password))
+{
+    throw new InvalidOperationException(
+        "POSTGRES_PASSWORD is missing from environment.");
+}
+
+var connectionBuilder =
+    new NpgsqlConnectionStringBuilder(baseConnection)
+    {
+        Password = password
+    };
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionBuilder.ConnectionString));
 
 // Add services to the container.
 

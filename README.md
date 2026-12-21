@@ -110,3 +110,7 @@ Routing logic is implemented in the RoutingService.
 ```powershell
 dotnet ef migrations add AddAssessmentRouting
 ```
+
+### Password in environment variable
+The database password is not anymore available in the code
+Please use rename the ./.env_template to ./.env and update the password
