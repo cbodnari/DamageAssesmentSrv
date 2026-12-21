@@ -19,7 +19,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<AssessmentRequestValidator>();
 builder.Services.AddScoped<ApiKeyValidator>();
 builder.Services.AddScoped<ReferenceDataService>();
-
+builder.Services.AddScoped<RoutingService>();
+builder.Services.AddScoped<AssessmentService>();
 var app = builder.Build();
 
 app.UseSwagger();

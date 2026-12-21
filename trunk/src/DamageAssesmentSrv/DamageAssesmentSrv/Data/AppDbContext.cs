@@ -12,7 +12,7 @@ namespace DamageAssessmentApi.Data
         {
         }
         public DbSet<Corporation> Corporations => Set<Corporation>();
-        public DbSet<CorporationExpertDamageType> CorporationDamageType => Set<CorporationExpertDamageType>();
+        public DbSet<CorporationExpertDamageType> CorporationDamageTypes => Set<CorporationExpertDamageType>();
         public DbSet<Country> Countries => Set<Country>();
         public DbSet<DamageType> DamageTypes => Set<DamageType>();
         public DbSet<DocumentType> DocumentTypes => Set<DocumentType>();
@@ -64,8 +64,6 @@ namespace DamageAssessmentApi.Data
                     .HasForeignKey(x => x.DamageTypeId);
             });
 
-            // Test API keys used for local development only.
-            // Do not use these credentials in production.
             modelBuilder.Entity<Corporation>().HasData(
                 new Corporation
                 {
@@ -80,7 +78,8 @@ namespace DamageAssessmentApi.Data
                     Name = "Insurance Company B",
                     ApiKeyHash = ApiKeyGenerator.GenerateHash("B3E60A91D52F847CBA109E63F27D8054"),
                     IsActive = true,
-                    Override = "DE threshold 5000"
+                    OverrideCountryCode = "DE",
+                    OverrideThreshold = 5000
                 });
 
             modelBuilder.Entity<DamageType>().HasData(
@@ -93,10 +92,10 @@ namespace DamageAssessmentApi.Data
 
             modelBuilder.Entity<CorporationExpertDamageType>().HasData(
                new CorporationExpertDamageType
-                {
-                    CorporationId = 1,
-                    DamageTypeId = 2
-                },
+               {
+                   CorporationId = 1,
+                   DamageTypeId = 2
+               },
                 new CorporationExpertDamageType
                 {
                     CorporationId = 2,
@@ -132,7 +131,7 @@ namespace DamageAssessmentApi.Data
                     ExpertThreshold = 15000
                 });
 
-            
+
             modelBuilder.Entity<DocumentType>().HasData(
                 new DocumentType { Id = 1, Name = "Invoice" },
                 new DocumentType { Id = 2, Name = "CostEstimate" },

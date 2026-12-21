@@ -14,17 +14,23 @@ namespace DamageAssessmentApi.Controllers
     {
         private readonly AssessmentRequestValidator _validator;
         private readonly ApiKeyValidator _apiKeyValidator;
+        private readonly AssessmentService _assessmentService;
+        private readonly RoutingService _routingService;
         private readonly ReferenceDataService _referenceData;
         private readonly AppDbContext _dbContext;
 
         public AssessmentRequestsController(
             AssessmentRequestValidator validator,
             ApiKeyValidator apiKeyValidator,
+            AssessmentService assessmentService,
+            RoutingService routingService,
             AppDbContext dbContext,
             ReferenceDataService referenceData)
         {
             _validator = validator;
             _apiKeyValidator = apiKeyValidator;
+            _assessmentService = assessmentService;
+            _routingService = routingService;
             _referenceData = referenceData;
             _dbContext = dbContext;
         }
@@ -33,7 +39,7 @@ namespace DamageAssessmentApi.Controllers
             [FromHeader(Name = "X-Api-Key")] string? apiKey,
             CancellationToken cancellationToken)
         {
-           
+
             var corporationId = await _apiKeyValidator.ValidateAsync(
                 apiKey,
                 cancellationToken);
@@ -46,7 +52,7 @@ namespace DamageAssessmentApi.Controllers
                 });
             }
 
-            var errors = await _validator.Validate(request, 
+            var errors = await _validator.Validate(request,
                 corporationId.Value,
                 cancellationToken);
 
@@ -59,7 +65,7 @@ namespace DamageAssessmentApi.Controllers
                 request.CountryCode,
                 cancellationToken);
 
-            if (country == null )
+            if (country == null)
             {
                 return BadRequest(new
                 {
@@ -70,61 +76,49 @@ namespace DamageAssessmentApi.Controllers
                 request.DamageType,
                 cancellationToken);
 
-            if ( damageType == null)
+            if (damageType == null)
             {
                 return BadRequest(new
                 {
                     errors = new[] { "Invalid damage type." }
                 });
             }
+            var result = await _assessmentService.CreateAsync(
+               request,
+               corporationId.Value,
+               cancellationToken);
 
-            var claim = new DamageClaim
+            if (result.Outcome == AssessmentCreateOutcome.Conflict)
             {
-                Id = Guid.NewGuid(),
-                CorporationId = corporationId.Value,
-                ExternalOrderId = request.ExternalOrderId,
-                CountryId = country.Id,
-                DamageTypeId = damageType.Id,
-                EstimatedDamageAmount = request.EstimatedDamageAmount,
-                IncidentDate = request.IncidentDate,
-                IsEmergency = request.IsEmergency,
-                CreatedAtUtc = DateTime.UtcNow,
-                UpdatedAtUtc = DateTime.UtcNow
-            };
-
-            var documentTypes = await _dbContext.DocumentTypes
-                .AsNoTracking()
-                .ToListAsync(cancellationToken);
-
-            foreach (var documentName in request.Documents ?? [])
-            {
-                var documentType = documentTypes
-                    .First(d => d.Name == documentName);
-
-                claim.Documents.Add(new ClaimDocument
+                return Conflict(new
                 {
-                    Id = Guid.NewGuid(),
-                    ClaimId = claim.Id,
-                    DocumentTypeId = documentType.Id
+                    error = "ExternalOrderId exists with different data."
                 });
             }
-            _dbContext.Claims.Add(claim);
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            var claim = result.Claim;
+
             Response.Headers.ETag = $"\"{claim.Version}\"";
-            return Created(
-                $"/api/assessment-requests/{claim.Id}",
-                new
-                {
-                    id = claim.Id,
-                    externalOrderId = claim.ExternalOrderId,
-                    status = claim.Status,
-                    route = claim.Route,
-                    routingReason = claim.RoutingReason,
-                    createdAtUtc = claim.CreatedAtUtc,
-                    updatedAtUtc = claim.UpdatedAtUtc
-                }
-            );
+
+            var response = new
+            {
+                id = claim.Id,
+                externalOrderId = claim.ExternalOrderId,
+                status = claim.Status,
+                route = claim.Route,
+                routingReason = claim.RoutingReason,
+                createdAtUtc = claim.CreatedAtUtc,
+                updatedAtUtc = claim.UpdatedAtUtc
+            };
+
+            if (result.Outcome == AssessmentCreateOutcome.Existing)
+            {
+                return Ok(result.Claim);
+            }
+
+            return Created($"/api/claims/{claim.Id}", response);
+
+
         }
     }
 }
