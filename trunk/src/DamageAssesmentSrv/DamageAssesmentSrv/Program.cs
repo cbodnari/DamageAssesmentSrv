@@ -25,6 +25,7 @@ builder.Services.AddScoped<ReferenceDataService>();
 builder.Services.AddScoped<RoutingService>();
 builder.Services.AddScoped<AssessmentService>();
 builder.Services.AddScoped<ClaimHistoryService>();
+builder.Services.AddScoped<WebhookOutboxService>();
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
