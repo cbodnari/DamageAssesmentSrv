@@ -93,3 +93,20 @@ Run the following command from the API project directory:
 
 ```powershell
 dotnet ef migrations add InitialCreate
+```
+
+### Add  migration for Assessment Routing 
+
+The assessment routing functionality determines how
+insurance damage claims are routed based on business rules.
+
+Supported routing conditions:
+- Threshold: Evaluates claims against configured thresholds.
+- AlwaysExpert: Routes claims for expert assessment.
+- MissingDocuments: Handles claims with missing required documents.
+
+Routing logic is implemented in the RoutingService.
+
+```powershell
+dotnet ef migrations add AddAssessmentRouting
+```

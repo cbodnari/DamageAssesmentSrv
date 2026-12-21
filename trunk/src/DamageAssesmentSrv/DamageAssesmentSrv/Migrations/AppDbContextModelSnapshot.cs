@@ -63,9 +63,11 @@ namespace DamageAssesmentSrv.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Override")
-                        .IsRequired()
+                    b.Property<string>("OverrideCountryCode")
                         .HasColumnType("text");
+
+                    b.Property<decimal?>("OverrideThreshold")
+                        .HasColumnType("numeric");
 
                     b.HasKey("Id");
 
@@ -82,7 +84,7 @@ namespace DamageAssesmentSrv.Migrations
                             ApiKeyHash = "1C27B140B990A873CD725B9E33693B7869EC63E171392B476CE984517A82C70D",
                             IsActive = true,
                             Name = "Insurance Company A",
-                            Override = ""
+                            OverrideCountryCode = ""
                         },
                         new
                         {
@@ -90,7 +92,8 @@ namespace DamageAssesmentSrv.Migrations
                             ApiKeyHash = "42B7114B043A33AA06EA053ABE950AFF505722ED6D47BD916244C1C484B45012",
                             IsActive = true,
                             Name = "Insurance Company B",
-                            Override = "DE threshold 5000"
+                            OverrideCountryCode = "DE",
+                            OverrideThreshold = 5000m
                         });
                 });
 
@@ -106,7 +109,7 @@ namespace DamageAssesmentSrv.Migrations
 
                     b.HasIndex("DamageTypeId");
 
-                    b.ToTable("CorporationDamageType");
+                    b.ToTable("CorporationDamageTypes");
 
                     b.HasData(
                         new
